@@ -1,20 +1,23 @@
-import rclpy                     #ROS 2のクライアントのためのライブラリ
-from rclpy.node import Node      #ノードを実装するためのNodeクラス（クラスは第10回で）
-from std_msgs.msg import Int16   #通信の型（16ビットの符号付き整数）
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Int16
 
-rclpy.init()                     #rclpyの初期化（最初に1回）
-node = Node("talker")            #ノード作成（nodeという「オブジェクト」を作成）
-pub = node.create_publisher(Int16, "countup", 10)   #パブリッシャ作成（型、トピック名、キュー長）
-n = 0
 
-def cb():               #タイマーで定期的に呼ばれるコールバック関数
-    global n            #関数を抜けてもnがリセットされないようにしている
-    msg = Int16()       #メッセージの「オブジェクト」
-    msg.data = n        #msgの持つdataにnを入れる
-    pub.publish(msg)    #pubの持つpublishでメッセージ送信（パブリッシュ）
-    n += 1
+class Talker(Node):
+    def __init__(self):
+        super().__init__("talker")
+        self.pub = self.create_publisher(Int16, "countup", 10)
+        self.create_timer(0.5, self.cb)
+        self.n = 0
+
+    def cb(self):
+        msg = Int16()
+        msg.data = self.n
+        self.pub.publish(msg)
+        self.n += 1
 
 
 def main():
-    node.create_timer(0.5, cb)  #0.5秒ごとにcbを呼ぶタイマー
-    rclpy.spin(node)            #実行（無限ループ。タイマーや送受信を処理し続ける）
+    rclpy.init()
+    node = Talker()
+    rclpy.spin(node)
